@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import "./NewsModal.css";
 import { useAuth } from "../../../context/AuthContext";
+import { renderTextWithLinks } from "../../../utils/renderTextWithLinks";
 
 function NewsModal({
   news,
@@ -8,7 +9,6 @@ function NewsModal({
   onEdit,
   onUpdated,
 }) {
-
   const { isStaff } = useAuth();
 
   if (!news) {
@@ -91,7 +91,6 @@ function NewsModal({
           <X size={18} strokeWidth={2} />
         </button>
 
-
         {news.image && (
           <div className="news-modal-image-wrapper">
             <img
@@ -130,7 +129,7 @@ function NewsModal({
 
           {news.content && (
             <p className="news-modal-description">
-              {news.content}
+              {renderTextWithLinks(news.content)}
             </p>
           )}
 

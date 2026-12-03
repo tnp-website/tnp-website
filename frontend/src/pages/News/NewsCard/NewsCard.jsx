@@ -1,4 +1,5 @@
 import "./NewsCard.css";
+import { renderTextWithLinks } from "../../../utils/renderTextWithLinks";
 
 function NewsCard({ news, onClick }) {
   return (
@@ -13,7 +14,6 @@ function NewsCard({ news, onClick }) {
         }
       }}
     >
-
       {news.image && (
         <div className="news-card-image-wrapper">
           <img
@@ -51,7 +51,7 @@ function NewsCard({ news, onClick }) {
 
         {news.content && (
           <p className="news-card-description">
-            {news.content}
+            {renderTextWithLinks(news.content)}
           </p>
         )}
       </div>

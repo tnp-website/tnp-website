@@ -1,4 +1,3 @@
-
 import { getAuditLogsController } from "../controllers/auditController.js";
 
 export async function handleAuditRoute(request, env) {

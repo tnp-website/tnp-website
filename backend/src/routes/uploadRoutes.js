@@ -1,5 +1,6 @@
 import { getSessionToken } from "../utils/cookies.js";
 import { getUserFromSession } from "../services/authService.js";
+import { createClient } from "@supabase/supabase-js";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
@@ -108,34 +109,58 @@ export async function handleUploadRoute(request, env) {
     file.name.split(".").pop()?.toLowerCase() || "jpg";
 
   const fileName = `${crypto.randomUUID()}.${extension}`;
-
   const filePath = `news/${fileName}`;
 
   // =========================
   // UPLOAD TO SUPABASE
   // =========================
 
-  const fileBuffer = await file.arrayBuffer();
+  try {
+    const supabase = createClient(
+      env.SUPABASE_URL,
+      env.SUPABASE_SECRET_KEY,
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+      }
+    );
 
-  const uploadResponse = await fetch(
-    `${env.SUPABASE_URL}/storage/v1/object/tnp-images/${filePath}`,
-    {
-      method: "POST",
-      headers: {
-        apikey: env.SUPABASE_SECRET_KEY,
-        "Content-Type": file.type,
-        "x-upsert": "false",
-      },
-      body: fileBuffer,
+    const { error } = await supabase.storage
+      .from("tnp-images")
+      .upload(filePath, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+
+    if (error) {
+      console.error(
+        "Supabase image upload failed:",
+        error.message
+      );
+
+      return Response.json(
+        { error: "Failed to upload image" },
+        { status: 500 }
+      );
     }
-  );
 
-  if (!uploadResponse.ok) {
-    const errorText = await uploadResponse.text();
+    // =========================
+    // PUBLIC IMAGE URL
+    // =========================
 
+    const imageUrl =
+      `${env.SUPABASE_URL}/storage/v1/object/public/tnp-images/${filePath}`;
+
+    return Response.json({
+      image: imageUrl,
+    });
+  } catch (error) {
     console.error(
-      "Supabase image upload failed:",
-      errorText
+      "Supabase image upload exception:",
+      error instanceof Error ? error.message : String(error)
     );
 
     return Response.json(
@@ -143,15 +168,4 @@ export async function handleUploadRoute(request, env) {
       { status: 500 }
     );
   }
-
-  // =========================
-  // PUBLIC IMAGE URL
-  // =========================
-
-  const imageUrl =
-    `${env.SUPABASE_URL}/storage/v1/object/public/tnp-images/${filePath}`;
-
-  return Response.json({
-    image: imageUrl,
-  });
 }
