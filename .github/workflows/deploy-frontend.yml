@@ -19,9 +19,9 @@ concurrency:
 jobs:
   deploy:
     name: Build and Deploy
+    #Make sure the repository owner name matches here otherwise the workflow will not run
     if: >-
       ${{
-        #Make sure the repository owner name matches here otherwise the workflow will not run
         github.repository_owner == 'tnp-website' &&
         (
           github.event_name == 'workflow_dispatch' ||
