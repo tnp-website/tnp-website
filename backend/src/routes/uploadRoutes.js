@@ -1,6 +1,5 @@
 import { getSessionToken } from "../utils/cookies.js";
 import { getUserFromSession } from "../services/authService.js";
-import { createClient } from "@supabase/supabase-js";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
@@ -116,29 +115,25 @@ export async function handleUploadRoute(request, env) {
   // =========================
 
   try {
-    const supabase = createClient(
-      env.SUPABASE_URL,
-      env.SUPABASE_SECRET_KEY,
+    const uploadResponse = await fetch(
+      `${env.SUPABASE_URL}/storage/v1/object/tnp-images/${filePath}`,
       {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_SECRET_KEY,
+          "Content-Type": file.type,
+          "x-upsert": "false",
         },
+        body: await file.arrayBuffer(),
       }
     );
 
-    const { error } = await supabase.storage
-      .from("tnp-images")
-      .upload(filePath, file, {
-        contentType: file.type,
-        upsert: false,
-      });
-
-    if (error) {
+    if (!uploadResponse.ok) {
+      const errorText = await uploadResponse.text();
       console.error(
         "Supabase image upload failed:",
-        error.message
+        uploadResponse.status,
+        errorText
       );
 
       return Response.json(
