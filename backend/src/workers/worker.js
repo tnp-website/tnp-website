@@ -11,7 +11,6 @@ import { cleanupOldAuditLogs } from "../services/auditService.js";
 
 const STATS_KEY = "instagram_stats";
 
-
 export default {
 
   async scheduled(controller, env, ctx) {
@@ -22,16 +21,37 @@ export default {
       })
     );
 
-    // Clean up audit logs only at midnight UTC.
+    // Clean up audit logs at midnight UTC.
     if (controller.cron === "0 0 * * *") {
       ctx.waitUntil(
         cleanupOldAuditLogs(env).catch((error) => {
           console.error("Audit log cleanup failed:", error);
         })
       );
+
+      // Ping Supabase Storage every 3 days to prevent free-tier pausing.
+      if (new Date().getUTCDate() % 3 === 0) {
+        ctx.waitUntil(
+          fetch(`${env.SUPABASE_URL}/storage/v1/bucket`, {
+            headers: {
+              apikey: env.SUPABASE_SECRET_KEY,
+              Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`,
+            },
+          })
+            .then(async (res) => {
+              if (!res.ok) {
+                console.error("Supabase keep-alive failed:", res.status, await res.text());
+              } else {
+                console.log("Supabase keep-alive ping OK");
+              }
+            })
+            .catch((error) => {
+              console.error("Supabase keep-alive exception:", error);
+            })
+        );
+      }
     }
   },
-
 
   async fetch(request, env) {
 
