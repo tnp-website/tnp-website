@@ -1,26 +1,37 @@
 {
-	"$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
-	"name": "tnp-api",
-	"main": "src/workers/worker.js",
-	"compatibility_date": "2026-10-06",
-	"triggers": {
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "tnp-api",
+  "main": "src/workers/worker.js",
+  "compatibility_date": "2026-10-06",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "triggers": {
     "crons": [
       "0 * * * *",
       "0 0 * * *"
     ]
-	},
-	"kv_namespaces": [
-		{
-			"binding": "INSTAGRAM_STATS",
-			"id": "6cdea9cc9a4c496fb683e571310e7d21"
-		}
-	],
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "tnp-db",
-			"database_id": "39ca811e-2d63-45ba-bd7b-14b1ff3bf5d6",
-				"migrations_dir": "src/db/migrations"
-		}
-	]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "INSTAGRAM_STATS",
+      "id": "6cdea9cc9a4c496fb683e571310e7d21"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tnp-db",
+      "database_id": "39ca811e-2d63-45ba-bd7b-14b1ff3bf5d6",
+      "migrations_dir": "src/db/migrations"
+    }
+  ]
 }

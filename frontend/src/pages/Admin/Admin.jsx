@@ -125,28 +125,28 @@ function Admin() {
       if (!analyticsResponse.ok) {
         throw new Error(
           analyticsData.error ||
-            "Unable to load analytics."
+          "Unable to load analytics."
         );
       }
 
       if (!instagramResponse.ok) {
         throw new Error(
           instagramData.error ||
-            "Unable to load Instagram statistics."
+          "Unable to load Instagram statistics."
         );
       }
 
       if (!staffResponse.ok) {
         throw new Error(
           staffData.error ||
-            "Unable to load staff."
+          "Unable to load staff."
         );
       }
 
       if (!logsResponse.ok) {
         throw new Error(
           logsData.error ||
-            "Unable to load audit logs."
+          "Unable to load audit logs."
         );
       }
 
@@ -163,7 +163,7 @@ function Admin() {
 
       setError(
         err.message ||
-          "Unable to load dashboard data."
+        "Unable to load dashboard data."
       );
     } finally {
       setLoadingData(false);
@@ -202,7 +202,7 @@ function Admin() {
       if (!response.ok) {
         throw new Error(
           data.error ||
-            "Unable to refresh Instagram statistics."
+          "Unable to refresh Instagram statistics."
         );
       }
 
@@ -215,7 +215,7 @@ function Admin() {
 
       setError(
         err.message ||
-          "Unable to refresh Instagram statistics."
+        "Unable to refresh Instagram statistics."
       );
     } finally {
       setRefreshingInstagram(false);
@@ -267,7 +267,7 @@ function Admin() {
       if (!response.ok) {
         throw new Error(
           data.error ||
-            "Unable to change staff role."
+          "Unable to change staff role."
         );
       }
 
@@ -280,7 +280,7 @@ function Admin() {
 
       setError(
         err.message ||
-          "Unable to change staff role."
+        "Unable to change staff role."
       );
     } finally {
       setActionLoading(null);
@@ -324,7 +324,7 @@ function Admin() {
       if (!response.ok) {
         throw new Error(
           data.error ||
-            "Unable to create editor."
+          "Unable to create editor."
         );
       }
 
@@ -345,7 +345,7 @@ function Admin() {
 
       setError(
         err.message ||
-          "Unable to create editor."
+        "Unable to create editor."
       );
     } finally {
       setActionLoading(null);
@@ -389,7 +389,7 @@ function Admin() {
       if (!response.ok) {
         throw new Error(
           data.error ||
-            "Unable to reset password."
+          "Unable to reset password."
         );
       }
 
@@ -405,7 +405,7 @@ function Admin() {
 
       setError(
         err.message ||
-          "Unable to reset password."
+        "Unable to reset password."
       );
     } finally {
       setActionLoading(null);
@@ -419,7 +419,7 @@ function Admin() {
   const handleDeleteStaff = async (staffMember) => {
     const confirmed = window.confirm(
       `Are you sure you want to permanently delete ${staffMember.name}'s account?\n\n` +
-        `This cannot be undone.`
+      `This cannot be undone.`
     );
 
     if (!confirmed) {
@@ -434,6 +434,7 @@ function Admin() {
         `/api/staff/${staffMember.id}`,
         {
           method: "DELETE",
+          credentials: "include",
         }
       );
 
@@ -442,7 +443,7 @@ function Admin() {
       if (!response.ok) {
         throw new Error(
           data.error ||
-            "Failed to delete staff account"
+          "Failed to delete staff account"
         );
       }
 
@@ -460,7 +461,7 @@ function Admin() {
 
       setError(
         error.message ||
-          "Failed to delete staff account"
+        "Failed to delete staff account"
       );
     } finally {
       setActionLoading(null);
@@ -555,8 +556,8 @@ function Admin() {
 
     const normalizedValue =
       typeof value === "string" &&
-      !value.endsWith("Z") &&
-      !/[+-]\d{2}:\d{2}$/.test(value)
+        !value.endsWith("Z") &&
+        !/[+-]\d{2}:\d{2}$/.test(value)
         ? `${value.replace(" ", "T")}Z`
         : value;
 
@@ -771,7 +772,7 @@ function Admin() {
                           type="button"
                           className={
                             analyticsRange ===
-                            range.value
+                              range.value
                               ? "active"
                               : ""
                           }
@@ -1056,7 +1057,7 @@ function Admin() {
                         <Trash2 size={16} />
 
                         {actionLoading ===
-                        `delete-${staffMember.id}`
+                          `delete-${staffMember.id}`
                           ? "Deleting..."
                           : "Delete"}
                       </button>
@@ -1131,44 +1132,44 @@ function Admin() {
                       logs.map((log) => (
                         <tr key={log.id}>
 
-                            <td>
-                              {formatDate(
-                                log.created_at
-                              )}
-                            </td>
+                          <td>
+                            {formatDate(
+                              log.created_at
+                            )}
+                          </td>
 
-                            <td>
-                              <strong>
-                                {log.user_name}
-                              </strong>
+                          <td>
+                            <strong>
+                              {log.user_name}
+                            </strong>
 
+                            <small>
+                              {log.user_email}
+                            </small>
+                          </td>
+
+                          <td>
+                            <span className="admin-action-badge">
+                              {log.action}
+                            </span>
+                          </td>
+
+                          <td>
+                            {log.entity_type ||
+                              "—"}
+
+                            {log.entity_id && (
                               <small>
-                                {log.user_email}
+                                #{log.entity_id}
                               </small>
-                            </td>
+                            )}
+                          </td>
 
-                            <td>
-                              <span className="admin-action-badge">
-                                {log.action}
-                              </span>
-                            </td>
-
-                            <td>
-                              {log.entity_type ||
-                                "—"}
-
-                              {log.entity_id && (
-                                <small>
-                                  #{log.entity_id}
-                                </small>
-                              )}
-                            </td>
-
-                            <td>
-                              {formatLogDetails(
-                                log.details
-                              )}
-                            </td>
+                          <td>
+                            {formatLogDetails(
+                              log.details
+                            )}
+                          </td>
 
                         </tr>
                       ))
@@ -1290,7 +1291,7 @@ function Admin() {
                 <Check size={17} />
 
                 {actionLoading ===
-                "create-editor"
+                  "create-editor"
                   ? "Creating..."
                   : "Create Editor"}
               </button>
@@ -1376,7 +1377,7 @@ function Admin() {
                 <KeyRound size={17} />
 
                 {actionLoading ===
-                `reset-${showResetPassword.id}`
+                  `reset-${showResetPassword.id}`
                   ? "Resetting..."
                   : "Reset Password"}
               </button>
