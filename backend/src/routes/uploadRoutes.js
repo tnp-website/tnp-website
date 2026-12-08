@@ -121,6 +121,7 @@ export async function handleUploadRoute(request, env) {
         method: "POST",
         headers: {
           apikey: env.SUPABASE_SECRET_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`,
           "Content-Type": file.type,
           "x-upsert": "false",
         },
